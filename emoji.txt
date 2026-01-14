@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Misión Epidemiológica HTA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-pink-200 min-h-screen flex items-center justify-center relative">
+
+  <!-- Ranking siempre visible -->
+  <div class="absolute top-4 right-4 bg-white rounded-xl shadow-xl p-4 w-64 text-sm">
+    <h3 class="font-bold mb-2 text-center">🏆 Ranking</h3>
+    <ul id="rankingList" class="space-y-1"></ul>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-xl text-center">
+
+    <!-- PANTALLA INICIO -->
+    <section id="startScreen">
+      <div class="text-6xl mb-4">😊</div>
+      <h1 class="text-2xl font-bold mb-4">
+        ¡Hola! Contesta a estas preguntas y aprendamos juntos
+      </h1>
+      <input
+        id="playerName"
+        type="text"
+        placeholder="Escribe tu nombre"
+        class="border rounded-xl p-2 w-full mb-4 text-center"
+      />
+      <button
+        onclick="startGame()"
+        class="bg-blue-300 px-6 py-2 rounded-full font-semibold hover:bg-yellow-400 hover:text-white transition"
+      >
+        Comenzar
+      </button>
+    </section>
+
+    <!-- PANTALLA JUEGO -->
+    <section id="gameScreen" class="hidden">
+      <div id="emoji" class="text-6xl mb-4">🙂</div>
+      <p id="score" class="font-bold mb-2">Puntuación: 100</p>
+      <h2 id="questionText" class="text-lg font-semibold mb-6"></h2>
+      <div id="answers" class="space-y-3"></div>
+    </section>
+
+    <!-- PANTALLA FINAL -->
+    <section id="endScreen" class="hidden">
+      <div class="text-6xl mb-4">🎉</div>
+      <h2 class="text-2xl font-bold mb-4">
+        ¡Gracias por participar!
+      </h2>
+      <p id="finalScore" class="mb-6 font-semibold"></p>
+      <div class="flex justify-center gap-4">
+        <button
+          onclick="restartGame()"
+          class="bg-blue-300 px-6 py-2 rounded-full hover:bg-yellow-400 hover:text-white transition"
+        >
+          Volver a jugar
+        </button>
+        <button
+          onclick="goHome()"
+          class="bg-blue-300 px-6 py-2 rounded-full hover:bg-yellow-400 hover:text-white transition"
+        >
+          Inicio
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+/* ---------------- DATOS DEL JUEGO ---------------- */
+
+const questions = [
+  {
+    question: "Como enfermera, ¿qué estoy calculando si digo que el 29 % de mis pacientes tienen HTA?",
+    options: [
+      "La incidencia",
+      "La prevalencia",
+      "El riesgo relativo"
+    ],
+    correct: 1
+  },
+  {
+    question: "Si reviso 200 historias clínicas y 58 tienen HTA, ¿qué tipo de variable es HTA?",
+    options: [
+      "Cuantitativa continua",
+      "Cualitativa dicotómica",
+      "Cualitativa ordinal"
+    ],
+    correct: 1
+  },
+  {
+    question: "Quiero inferir la prevalencia de HTA a toda mi población. ¿Qué debo calcular?",
+    options: [
+      "La media",
+      "El intervalo de confianza",
+      "La desviación estándar"
+    ],
+    correct: 1
+  },
+  {
+    question: "Comparo educación sanitaria (sí/no) con HTA (sí/no). ¿Qué prueba uso?",
+    options: [
+      "t de Student",
+      "Chi cuadrado",
+      "Correlación de Pearson"
+    ],
+    correct: 1
+  },
+  {
+    question: "Obtengo un p-valor de 0,003. Como enfermera, ¿qué concluyo?",
+    options: [
+      "No hay relación",
+      "Hay asociación estadísticamente significativa",
+      "Demuestro causalidad"
+    ],
+    correct: 1
+  },
+  {
+    question: "Según las Guías de Práctica Clínica, ¿qué acción está mejor respaldada?",
+    options: [
+      "Suspender el cribado",
+      "Reforzar educación sanitaria y estilos de vida",
+      "Tratar farmacológicamente a todos"
+    ],
+    correct: 1
+  }
+];
+
+/* ---------------- VARIABLES ---------------- */
+
+let currentQuestion = 0;
+let score = 100;
+let player = "";
+
+/* ---------------- FUNCIONES ---------------- */
+
+function startGame() {
+  player = document.getElementById("playerName").value.trim();
+  if (!player) return alert("Por favor, escribe tu nombre");
+
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById("questionText").textContent = q.question;
+  document.getElementById("answers").innerHTML = "";
+
+  q.options.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.className =
+      "w-full bg-blue-200 rounded-full py-2 hover:bg-green-500 hover:text-white transition";
+    btn.onclick = () => answerQuestion(index);
+    document.getElementById("answers").appendChild(btn);
+  });
+
+  updateUI();
+}
+
+function answerQuestion(index) {
+  const correct = questions[currentQuestion].correct;
+
+  if (index === correct) score += 10;
+  else score -= 10;
+
+  currentQuestion++;
+
+  setTimeout(() => {
+    if (currentQuestion < questions.length) {
+      loadQuestion();
+    } else {
+      endGame();
+    }
+  }, 400);
+}
+
+function updateUI() {
+  document.getElementById("score").textContent = `Puntuación: ${score}`;
+  const emoji = document.getElementById("emoji");
+
+  if (score >= 120) emoji.textContent = "🤩";
+  else if (score >= 80) emoji.textContent = "🙂";
+  else emoji.textContent = "😢";
+}
+
+function endGame() {
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+  document.getElementById("finalScore").textContent =
+    `${player}, tu puntuación final es ${score} puntos`;
+
+  saveScore();
+  loadRanking();
+}
+
+function restartGame() {
+  currentQuestion = 0;
+  score = 100;
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+  loadQuestion();
+}
+
+function goHome() {
+  currentQuestion = 0;
+  score = 100;
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+}
+
+function saveScore() {
+  const ranking = JSON.parse(localStorage.getItem("rankingHTA")) || [];
+  ranking.unshift({ name: player, score });
+  localStorage.setItem("rankingHTA", JSON.stringify(ranking.slice(0, 10)));
+}
+
+function loadRanking() {
+  const ranking = JSON.parse(localStorage.getItem("rankingHTA")) || [];
+  const list = document.getElementById("rankingList");
+  list.innerHTML = "";
+  ranking.forEach(r =>
+    list.innerHTML += `<li>${r.name}: <strong>${r.score}</strong></li>`
+  );
+}
+
+loadRanking();
+</script>
+
+</body>
+</html>
